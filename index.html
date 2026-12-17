@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2F2925">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="JARVIS">
+<title>JARVIS</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@500;600&display=swap">
+<style>
+:root{--bg:#F3EEE6;--side:#2F2925;--panel:#ECE5DA;--ink:#2B2520;--mute:#76695D;--faint:#A3968A;--line:#E3DACD;--hover:#EAE2D6;--field:#FFFCF7;
+--card:#FCF9F4;--blue:#A65B3C;--bluebg:#F2E3D8;--ok:#5D7A4E;--okbg:#E5ECDD;--warn:#A57A2C;--warnbg:#F5EAD2;--bad:#A8432F;--badbg:#F4DED7;--accent:#A65B3C;
+--c1:#C2602F;--c2:#AD7D0C;--c3:#00889E;--c4:#94519F;--c5:#CDBBA2;--shadow:0 1px 2px rgba(60,40,25,.05),0 6px 18px rgba(60,40,25,.05);color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,"Segoe UI",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+.serif{font-family:Lora,Georgia,serif}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;background:var(--side);color:#F3EAE0;
+  padding:calc(env(safe-area-inset-top,0px) + 10px) max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}
+.top .lg{width:28px;height:28px;border-radius:8px;background:#B5603A;display:grid;place-items:center;font:600 15px Lora,Georgia,serif;color:#fff}
+.top b{font-weight:600;font-size:16px}
+.pill{margin-left:auto;font-size:12px;border-radius:999px;padding:5px 10px;background:#3E3631;color:#D8CBBC;white-space:nowrap}
+.pill.old{background:#5A4320;color:#F2D9A6}.pill.vold{background:#5C2A22;color:#F4C2B8}
+.ib{appearance:none;border:0;background:#3E3631;color:#F3EAE0;min-width:44px;height:44px;border-radius:12px;display:grid;place-items:center;cursor:pointer;font:600 14px Inter,sans-serif;padding:0 12px}
+.ib svg{width:18px;height:18px}.ib.spin svg{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+main{padding:16px max(16px,env(safe-area-inset-right,0px)) 100px max(16px,env(safe-area-inset-left,0px));max-width:600px;margin:0 auto}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:1fr 1fr;background:var(--card);border-top:1px solid var(--line);padding:6px 12px calc(env(safe-area-inset-bottom,0px) + 8px)}
+.tabs button{appearance:none;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px;font:500 12px Inter,sans-serif;color:var(--mute);cursor:pointer;position:relative}
+.tabs button.on{color:var(--accent);font-weight:600}.tabs svg{width:22px;height:22px}
+.tabs .bd{position:absolute;top:2px;left:calc(50% + 8px);min-width:18px;height:18px;border-radius:9px;background:#C99A3A;color:#fff;font-size:11px;line-height:18px;padding:0 5px}
+.lock{max-width:380px;margin:12vh auto 0;text-align:center}
+.lock h1{font:600 30px Lora,Georgia,serif;margin:14px 0 6px}.lock p{color:var(--mute);margin:0 0 22px;font-size:14px}
+.lock .lg{width:56px;height:56px;border-radius:15px;background:#B5603A;margin:0 auto;display:grid;place-items:center;font:600 28px Lora,serif;color:#fff}
+input,select{font:inherit;color:var(--ink)}
+.lock input[type=password]{width:100%;font-size:16px;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:var(--field)}
+.lock label{display:flex;align-items:center;gap:8px;justify-content:center;margin:12px 0 16px;font-size:14px;color:var(--mute)}
+.btn{appearance:none;border:0;width:100%;font:600 16px Inter,sans-serif;min-height:52px;border-radius:14px;background:#A65B3C;color:#fff;cursor:pointer}
+.btn.sec{background:var(--card);color:var(--ink);border:1px solid #D9CCBB}.btn:disabled{opacity:.55}
+.err{color:var(--bad);font-size:14px;min-height:22px;margin-top:10px}
+.note{font-size:12.5px;color:var(--faint);margin-top:26px}
+.msg{max-width:420px;margin:12vh auto;text-align:center;color:var(--mute)}
+.wait{display:flex;align-items:center;gap:10px;background:var(--warnbg);color:#6E4F14;border-radius:14px;padding:11px 14px;font-size:13.5px;margin-bottom:14px}
+.rb{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.card h2{margin:0;font-size:15px}.ch{display:flex;align-items:baseline}.ch b{margin-left:auto;font-size:15px}
+.open{display:flex;align-items:center;gap:12px;background:var(--hover);border-radius:14px;padding:12px 14px}
+.open small{display:block;font-size:12.5px;color:var(--mute)}.open .v{margin-left:auto;font:600 22px Lora,serif}
+.fl{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#5E5348}
+.big{font-size:22px;font-weight:600;padding:12px 14px;border:1px solid #D9CCBB;border-radius:12px;background:var(--field);width:100%;font-variant-numeric:tabular-nums}
+.big:focus,.sm:focus,select:focus{outline:2px solid #A65B3C;outline-offset:1px}
+.hint{font-size:12.5px;color:#00788C;min-height:18px}.hint.bad{color:var(--bad)}
+.line{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 36px;gap:8px;align-items:center;padding:8px;border:1px solid #E8DFD2;border-radius:12px;background:var(--field)}
+.line.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 36px}
+.sm{width:100%;font-size:15px;padding:9px 10px;border:1px solid #D9CCBB;border-radius:10px;background:#fff;min-height:42px}
+.line .note2{grid-column:1/3;font-size:13px}
+.x{appearance:none;border:0;background:none;color:var(--faint);font-size:20px;width:36px;height:42px;cursor:pointer}
+.add{appearance:none;min-height:44px;border:1.5px dashed #CDBBA2;border-radius:12px;background:none;font:600 14px Inter,sans-serif;color:#A65B3C;cursor:pointer;flex:1}
+.row2{display:flex;gap:8px}
+.dn{display:grid;grid-template-columns:52px 1fr 84px;align-items:center;gap:8px;padding:4px 0;border-top:1px solid #EFE8DD}
+.dn b{font-size:15px}.st{display:flex;align-items:center;gap:6px}
+.st button{appearance:none;width:42px;height:42px;border:1px solid #D9CCBB;border-radius:10px;background:var(--field);font-size:18px;color:#5E5348;cursor:pointer}
+.st input{width:56px;height:42px;text-align:center;font-size:16px;font-weight:600;border:1px solid #D9CCBB;border-radius:10px;background:var(--field)}
+.dn span{text-align:right;font-variant-numeric:tabular-nums;font-size:14px}.dn span.z{color:var(--faint)}
+.tog{margin-left:auto;appearance:none;height:36px;border:1px solid #D9CCBB;border-radius:999px;background:var(--field);font:12.5px Inter,sans-serif;padding:0 12px;color:#5E5348;cursor:pointer}
+.res{background:#2F2925;color:#F6EEE4;border-radius:18px;padding:16px}
+.res .g{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:13px;color:#C9BBAA}.res .g b{display:block;font:600 22px Lora,serif;color:#F6EEE4}
+.verdict{display:flex;align-items:center;gap:10px;margin-top:12px;border-radius:12px;padding:10px 12px;font-size:14px}
+.verdict.ties{background:#34452F;color:#DDEFD2}.verdict.small{background:#4A3B1C;color:#F2DDB0}.verdict.check{background:#5C2A22;color:#F7CFC6}.verdict.none{background:#3E3631;color:#C9BBAA}
+.res .sum{font-size:12px;color:#A99B8B;margin-top:10px}
+.saved{text-align:center;padding-top:10px}.saved .ok{width:64px;height:64px;border-radius:50%;background:var(--okbg);display:grid;place-items:center;margin:0 auto}
+.saved h1{font:600 26px Lora,serif;margin:14px 0 6px}.saved p{margin:0;color:#5E5348;font-size:14px}
+.pl{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #EDE5DA;font-size:14px}
+.pl b{width:62px}.pl span{flex:1;color:#5E5348}.tag{font-size:12px;font-weight:600;border-radius:999px;padding:4px 9px;background:var(--warnbg);color:#8A6418}.tag.ok{background:var(--okbg);color:#4C6640}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="top" id="top" hidden>
+  <span class="lg">J</span><b id="ttl">JARVIS</b>
+  <span class="pill" id="age">…</span>
+  <button class="ib" id="refresh" aria-label="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg></button>
+</header>
+<main>
+  <form class="lock" id="lock" hidden>
+    <div class="lg">J</div>
+    <h1>JARVIS</h1>
+    <p>Your kitchen's numbers, from the laptop. Enter your passphrase to unlock.</p>
+    <input type="password" id="pass" autocomplete="current-password" placeholder="Passphrase" aria-label="Passphrase" required>
+    <label><input type="checkbox" id="remember" checked> Remember on this phone</label>
+    <button class="btn" id="go" type="submit">Unlock</button>
+    <div class="err" id="err" role="alert"></div>
+    <div class="note">Your numbers are locked before they leave the laptop. Only this passphrase opens them.</div>
+  </form>
+  <div class="msg" id="msg" hidden></div>
+  <div id="dash" hidden></div>
+  <div id="rb" class="rb" hidden></div>
+</main>
+<nav class="tabs" id="tabs" hidden>
+  <button id="t-dash" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7.5" height="9" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="5" rx="1.5"/><rect x="3" y="15" width="7.5" height="6" rx="1.5"/><rect x="13.5" y="11" width="7.5" height="10" rx="1.5"/></svg>Dashboard</button>
+  <button id="t-rb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Runbook<span class="bd" id="bd" hidden></span></button>
+</nav>
+<script>
+(function(){
+"use strict";
+var KEY='jarvis.key', QK='jarvis.queue', $=function(i){return document.getElementById(i)};
+var blob=null, snap=null, raw=null, others=[], tab='dash', st=null;
+function b64(s){var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+function tob64(buf){var u=new Uint8Array(buf),s='';for(var i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s)}
+function utf8b64(t){return tob64(new TextEncoder().encode(t))}
+function load(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}}
+function save(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function show(id){['lock','msg','dash','rb'].forEach(function(x){$(x).hidden=x!==id});$('top').hidden=$('tabs').hidden=!(id==='dash'||id==='rb')}
+
+/* ---------- money: same rules as the laptop (digits, one decimal point, + and - only) ---------- */
+function parseAmt(t){
+  var s=String(t||'').trim().replace(/^=/,'').replace(/[,₹\s]/g,'');
+  if(!s) return 0;
+  if(!/^[+-]?\d+(\.\d{1,2})?([+-]\d+(\.\d{1,2})?)*$/.test(s)) return NaN;
+  var tot=0, re=/([+-]?)(\d+(?:\.\d{1,2})?)/g, m;
+  while((m=re.exec(s))){var p=Math.round(parseFloat(m[2])*100);tot+=m[1]==='-'?-p:p}
+  return tot;
+}
+function inr(p){var n=Math.abs(Math.round(p))/100,s=Math.floor(n).toString(),f=Math.round((n-Math.floor(n))*100);
+  if(s.length>3){var h=s.slice(0,-3),t=s.slice(-3),parts=[];while(h.length>2){parts.unshift(h.slice(-2));h=h.slice(0,-2)}if(h)parts.unshift(h);s=parts.join(',')+','+t}
+  return (p<0?'−':'')+'₹'+s+(f?'.'+('0'+f).slice(-2):'')}
+function rup(p){return (p/100).toFixed(2).replace(/\.00$/,'')}
+
+/* ---------- locking ---------- */
+async function keyFromPass(pass,b){
+  var base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveBits']);
+  return crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:b64(b.salt),iterations:b.iter},base,256);
+}
+async function aes(rawKey,use){return crypto.subtle.importKey('raw',rawKey,'AES-GCM',false,[use])}
+async function openBlob(rawKey,b,aad){
+  var pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(b.iv),additionalData:new TextEncoder().encode(aad)},await aes(rawKey,'decrypt'),b64(b.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+async function lockBlob(rawKey,obj,aad){
+  var iv=crypto.getRandomValues(new Uint8Array(12));
+  var ct=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv,additionalData:new TextEncoder().encode(aad)},await aes(rawKey,'encrypt'),new TextEncoder().encode(JSON.stringify(obj)));
+  return {v:1,iv:tob64(iv),ct:tob64(ct)};
+}
+
+/* ---------- GitHub (only after unlocking: the key for it travels inside the locked copy) ---------- */
+function gh(method,path,body,raw_){
+  var h={'Authorization':'Bearer '+snap.token,'Accept':raw_?'application/vnd.github.raw+json':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
+  return fetch('https://api.github.com/repos/'+snap.repo+'/contents/'+path+(method==='GET'?'?t='+Date.now():''),{method:method,headers:h,body:body?JSON.stringify(body):undefined,cache:'no-store'});
+}
+async function fetchBlob(){
+  if(snap&&snap.token){try{var r=await gh('GET','data/snapshot.json',null,true);if(r.ok)return r.json()}catch(e){}}
+  var r2=await fetch('data/snapshot.json?t='+Date.now(),{cache:'no-store'});
+  if(!r2.ok) throw new Error(r2.status===404?'none':'net');
+  return r2.json();
+}
+
+/* ---------- queue of Runbook days saved on this phone ---------- */
+function queue(){return load(QK,[])}
+function setQueue(q){save(QK,q);badge()}
+function imported(){return (snap&&snap.runbook&&snap.runbook.imported)||[]}
+function pending(){var imp=imported(),seen={},out=[];
+  queue().concat(others).forEach(function(e){if(imp.indexOf(e.id)<0&&!seen[e.id]){seen[e.id]=1;out.push(e)}});
+  return out.sort(function(a,b){return a.day<b.day?-1:a.day>b.day?1:(a.at<b.at?-1:1)})}
+function badge(){var n=pending().length;$('bd').hidden=!n;$('bd').textContent=n}
+async function sendQueue(){
+  if(!snap||!snap.token||!navigator.onLine) return;
+  var q=queue(),changed=false;
+  for(var i=0;i<q.length;i++){var e=q[i];if(e.sent)continue;
+    try{var r=await gh('PUT','inbox/'+e.day+'-'+e.id+'.json',{message:'Runbook '+e.day+' from phone',content:utf8b64(JSON.stringify(e.blob))});
+      if(r.ok||r.status===422){e.sent=true;changed=true}}catch(err){}}
+  var imp=imported(),keep=q.filter(function(e){return imp.indexOf(e.id)<0});
+  if(changed||keep.length!==q.length) setQueue(keep);
+}
+async function readOthers(){
+  if(!snap||!snap.token||!navigator.onLine) return;
+  try{var r=await gh('GET','inbox');if(!r.ok){others=[];return}var list=await r.json(),mine={},out=[];
+    queue().forEach(function(e){mine[e.id]=1});
+    for(var i=0;i<list.length&&i<30;i++){var it=list[i];if(!/\.json$/.test(it.name))continue;
+      var id=it.name.replace(/\.json$/,'').split('-').slice(3).join('-');if(mine[id])continue;
+      try{var fr=await gh('GET','inbox/'+it.name,null,true);var e=await openBlob(raw,await fr.json(),'jarvis-inbox-v1');
+        out.push({id:e.id,day:e.day,at:e.at,sum:e.sum,other:true})}catch(err){}}
+    others=out}catch(e){}
+}
+
+/* ---------- screens ---------- */
+function ago(iso){var m=Math.round((Date.now()-new Date(iso).getTime())/60000);
+  if(m<1)return 'just now';if(m<60)return m+' min ago';var h=Math.round(m/60);if(h<24)return h+' h ago';var d=Math.round(h/24);return d+(d==1?' day ago':' days ago')}
+function age(){var h=(Date.now()-new Date(snap.at).getTime())/3600000,p=$('age');
+  p.textContent='Updated '+ago(snap.at);p.className='pill'+(h>36?' vold':(h>12?' old':''));p.title=new Date(snap.at).toLocaleString()}
+function renderDash(){
+  var p=pending(),w=p.length?'<div class="wait"><b>'+p.length+'</b>&nbsp;Runbook day'+(p.length>1?'s':'')+' saved on a phone, waiting for the laptop. They are not in these numbers yet.</div>':'';
+  var d=$('dash'),root=d.shadowRoot||d.attachShadow({mode:'open'});   /* the laptop's styles stay inside, the phone app's stay outside */
+  root.innerHTML='<style>:host{display:block;font:15px/1.5 Inter,system-ui,sans-serif;color:var(--ink)}.wait{display:flex;align-items:center;gap:10px;background:#F5EAD2;color:#6E4F14;border-radius:14px;padding:11px 14px;font-size:13.5px;margin-bottom:14px}</style>'+w+snap.html;
+}
+function setTab(t){tab=t;$('t-dash').className=t==='dash'?'on':'';$('t-rb').className=t==='rb'?'on':'';$('ttl').textContent=t==='dash'?'JARVIS':'Runbook';
+  if(t==='dash'){renderDash();show('dash')}else{if(!st)newDay(defaultDay());renderRB();show('rb')}window.scrollTo(0,0)}
+
+/* ---------- Runbook ---------- */
+function iso(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function defaultDay(){var d=new Date();if(d.getHours()<4)d.setDate(d.getDate()-1);return iso(d)}
+function nice(day){var d=new Date(day+'T12:00:00');return d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'})}
+function opening(day){
+  var best=null,rb=snap.runbook||{days:{}};
+  Object.keys(rb.days||{}).forEach(function(k){if(k<day&&(!best||k>best.day))best={day:k,amt:rb.days[k].counted,src:'laptop'}});
+  pending().forEach(function(e){if(e.day<day&&e.sum&&(!best||e.day>=best.day))best={day:e.day,amt:e.sum.counted,src:'phone'}});
+  return best;
+}
+function existing(day){var rb=snap.runbook||{days:{}};if(rb.days&&rb.days[day])return 'laptop';var p=pending().filter(function(e){return e.day===day});return p.length?'phone':null}
+function newDay(day){var o=opening(day);
+  st={day:day,open:o?o.amt:null,openSrc:o,openTyped:'',dine:'',paytm:'',added:'',showAdded:false,exp:[],out:[],counts:{},typed:false,total:'',reason:'',saved:null};
+  (snap.runbook.denoms||[500,200,100,50,20,10,5,2,1]).forEach(function(f){st.counts[f]=''});
+}
+function calc(){
+  var open=st.open!=null?st.open:parseAmt(st.openTyped),dine=parseAmt(st.dine),paytm=parseAmt(st.paytm),added=parseAmt(st.added);
+  var ex=st.exp.reduce(function(a,e){return a+(parseAmt(e.amt)||0)},0),out=st.out.reduce(function(a,e){return a+(parseAmt(e.amt)||0)},0);
+  var notes=0;Object.keys(st.counts).forEach(function(f){var n=parseInt(st.counts[f]||'0',10);if(n>0)notes+=f*n*100});
+  var counted=st.typed?parseAmt(st.total):notes;
+  var ok=!isNaN(open)&&!isNaN(dine)&&!isNaN(paytm)&&!isNaN(added)&&!isNaN(counted)&&st.dine.trim()!==''&&(st.open!=null||st.openTyped.trim()!=='')&&counted>0;
+  var expected=open+dine-ex-out+added-paytm;
+  return {open:open,dine:dine,paytm:paytm,added:added,ex:ex,out:out,counted:counted,expected:expected,delta:counted-expected,ok:ok,notes:notes};
+}
+function verdict(c){
+  if(!c.ok) return {k:'none',t:'Fill in dine-in sales and count the cash to see the result.'};
+  if(c.delta===0) return {k:'ties',t:'<b>Ties.</b> The drawer matches to the rupee.'};
+  var small=Math.abs(c.delta)<=(snap.runbook.small||10000);
+  return {k:small?'small':'check',t:'<b>'+inr(Math.abs(c.delta))+(c.delta>0?' over':' short')+'.</b> '+(small?'Small difference.':'Check the count and the entries.')};
+}
+function renderRB(){
+  if(st.saved) return renderSaved();
+  var cats=snap.runbook.cats||['Other'],o=st.openSrc,ex=existing(st.day),c=calc(),v=verdict(c);
+  var openH=st.open!=null?
+    '<div class="open"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#76695D" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><div><small>Opening cash · filled in</small><small style="color:#5E5348">from '+nice(o.day)+' close'+(o.src==='phone'?' (saved on a phone)':'')+'</small></div><div class="v">'+inr(st.open)+'</div></div>'
+    :'<div class="card"><h2>Opening cash</h2><label class="fl">No earlier closing found. Type it once.<input class="big" inputmode="decimal" data-f="openTyped" value="'+esc(st.openTyped)+'"></label></div>';
+  var expH=st.exp.map(function(e,i){return '<div class="line"><select class="sm" data-l="exp" data-i="'+i+'" data-k="cat">'+cats.map(function(k){return '<option'+(k===e.cat?' selected':'')+'>'+esc(k)+'</option>'}).join('')+'</select><input class="sm" inputmode="decimal" placeholder="₹" data-l="exp" data-i="'+i+'" data-k="amt" value="'+esc(e.amt)+'"><button class="x" aria-label="Remove" data-del="exp" data-i="'+i+'">×</button><input class="sm note2" placeholder="Note (optional)" data-l="exp" data-i="'+i+'" data-k="note" value="'+esc(e.note)+'"></div>'}).join('');
+  var outH=st.out.map(function(e,i){return '<div class="line two"><input class="sm" placeholder="Who / why" data-l="out" data-i="'+i+'" data-k="note" value="'+esc(e.note)+'"><input class="sm" inputmode="decimal" placeholder="₹" data-l="out" data-i="'+i+'" data-k="amt" value="'+esc(e.amt)+'"><button class="x" aria-label="Remove" data-del="out" data-i="'+i+'">×</button></div>'}).join('');
+  var dnH=Object.keys(st.counts).map(Number).sort(function(a,b){return b-a}).map(function(f){var n=parseInt(st.counts[f]||'0',10)||0;
+    return '<div class="dn"><b>₹'+f+'</b><div class="st"><button aria-label="One less" data-step="'+f+'" data-d="-1">−</button><input inputmode="numeric" aria-label="Count of ₹'+f+'" data-n="'+f+'" value="'+esc(st.counts[f])+'"><button aria-label="One more" data-step="'+f+'" data-d="1">+</button></div><span class="'+(n?'':'z')+'" id="lt'+f+'">'+(n?inr(f*n*100):'—')+'</span></div>'}).join('');
+  var p=parseAmt(st.paytm);
+  $('rb').innerHTML=
+   '<div class="card" style="flex-direction:row;align-items:center"><label class="fl" style="flex:1">Day<input class="sm" type="date" id="day" value="'+st.day+'" max="'+iso(new Date())+'"></label></div>'+
+   (ex?'<div class="wait">This day is already '+(ex==='laptop'?'in JARVIS':'saved on a phone')+'. Saving again makes a new version; the old one is kept.</div>':'')+
+   openH+
+   '<div class="card"><h2>Sales</h2><label class="fl">Dine-in sales (PetPooja total)<input class="big" inputmode="decimal" data-f="dine" value="'+esc(st.dine)+'"></label>'+
+   '<label class="fl">Paid by UPI / Paytm<input class="big" inputmode="decimal" data-f="paytm" value="'+esc(st.paytm)+'"><span class="hint'+(isNaN(p)?' bad':'')+'" id="ph">'+(isNaN(p)?'Can’t read that. Use numbers, + and −':(/[+-]/.test(st.paytm.slice(1))?'= '+inr(p):'You can type sums like 4200+4430'))+'</span></label></div>'+
+   '<div class="card"><div class="ch"><h2>Expenses from the drawer</h2><b id="ext">'+inr(c.ex)+'</b></div>'+expH+'<div class="row2"><button class="add" data-add="exp">+ Add expense</button></div></div>'+
+   '<div class="card"><div class="ch"><h2>Cash taken out</h2><b id="outt">'+inr(c.out)+'</b></div>'+outH+
+     (st.showAdded?'<label class="fl">Cash added to the drawer<input class="big" inputmode="decimal" data-f="added" value="'+esc(st.added)+'"></label>':'')+
+     '<div class="row2"><button class="add" data-add="out">+ Taken out</button>'+(st.showAdded?'':'<button class="add" data-add="added">+ Cash added</button>')+'</div></div>'+
+   '<div class="card"><div class="ch" style="align-items:center"><h2>Count the cash</h2><button class="tog" id="tog">'+(st.typed?'Count notes instead':'Type total instead')+'</button></div>'+
+     (st.typed?'<label class="fl">Total cash counted<input class="big" inputmode="decimal" data-f="total" value="'+esc(st.total)+'"></label>':dnH+'<div class="ch" style="border-top:1px solid var(--line);padding-top:10px"><span style="color:#5E5348;font-size:14px">Counted</span><b id="cnt">'+inr(c.notes)+'</b></div>')+'</div>'+
+   (ex?'<div class="card"><label class="fl">Why are you changing this day?<input class="sm" data-f="reason" value="'+esc(st.reason)+'" placeholder="For example: counted again"></label></div>':'')+
+   '<div class="res" id="res"></div>'+
+   '<button class="btn" id="save">Save '+esc(nice(st.day))+'</button><p style="margin:0;text-align:center;font-size:12.5px;color:#76695D">Saved days are locked on the phone and wait for the laptop.</p>';
+  renderRes();
+}
+function renderRes(){
+  var c=calc(),v=verdict(c);
+  $('res').innerHTML='<div class="g"><div>Should be in drawer<b>'+(isNaN(c.expected)?'—':inr(c.expected))+'</b></div><div>Counted<b>'+(c.counted?inr(c.counted):'—')+'</b></div></div>'+
+    '<div class="verdict '+v.k+'">'+v.t+'</div>'+
+    (c.ok?'<div class="sum">'+rup(c.open)+' opening + '+rup(c.dine)+' dine-in − '+rup(c.ex)+' expenses − '+rup(c.out)+' taken'+(c.added?' + '+rup(c.added)+' added':'')+' − '+rup(c.paytm)+' UPI</div>':'');
+  if($('ext'))$('ext').textContent=inr(c.ex);if($('outt'))$('outt').textContent=inr(c.out);if($('cnt'))$('cnt').textContent=inr(c.notes);
+  var p=parseAmt(st.paytm),ph=$('ph');if(ph){ph.className='hint'+(isNaN(p)?' bad':'');ph.textContent=isNaN(p)?'Can’t read that. Use numbers, + and −':(/[+-]/.test(st.paytm.slice(1))?'= '+inr(p):'You can type sums like 4200+4430')}
+  $('save').disabled=!c.ok;
+}
+function renderSaved(){
+  var s=st.saved,p=pending();
+  $('rb').innerHTML='<div class="saved"><div class="ok"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#5D7A4E" stroke-width="2.4"><path d="m5 12 5 5 9-10"/></svg></div><h1>'+esc(nice(s.day))+' saved</h1><p>'+esc(s.verdict)+' '+(s.sent?'Locked and sent to the inbox.':'Locked on this phone. It sends itself when you’re online.')+' Next opening will be '+inr(s.counted)+'.</p></div>'+
+    '<div class="card"><h2>Waiting for the laptop</h2><p style="margin:0;font-size:13px;color:#76695D">These go into JARVIS the next time it opens on the laptop.</p>'+
+    p.map(function(e){return '<div class="pl"><b>'+esc(nice(e.day).replace(/^\w+,?\s*/,''))+'</b><span>'+(e.sum?'Dine-in '+inr(e.sum.dine_in)+' · '+esc(e.sum.v):'')+(e.other?' · other phone':'')+'</span><span class="tag'+(e.sent||e.other?'':' ok')+'">'+(e.other||e.sent?'In inbox':'On phone')+'</span></div>'}).join('')+'</div>'+
+    '<button class="btn sec" id="again">Enter another day</button><button class="btn" id="todash">Back to dashboard</button>';
+}
+async function doSave(){
+  var c=calc();if(!c.ok)return;var v=verdict(c),ex=existing(st.day);
+  if(ex&&!st.reason.trim()){alertBox('Say why you are changing this day.');return}
+  var form={opening:rup(c.open),dine_in:st.dine,paytm:st.paytm,cash_added:st.added,reason:st.reason,
+    exp_cat:[],exp_amt:[],exp_note:[],out_amt:[],out_note:[]};
+  st.exp.forEach(function(e){if(String(e.amt).trim()){form.exp_cat.push(e.cat);form.exp_amt.push(e.amt);form.exp_note.push(e.note||'')}});
+  st.out.forEach(function(e){if(String(e.amt).trim()){form.out_amt.push(e.amt);form.out_note.push(e.note||'')}});
+  if(st.typed) form.counted_total=st.total; else Object.keys(st.counts).forEach(function(f){form['d'+f]=String(parseInt(st.counts[f]||'0',10)||'')});
+  var id=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+  var sum={dine_in:c.dine,counted:c.counted,delta:c.delta,v:v.k==='ties'?'Ties':(inr(Math.abs(c.delta))+(c.delta>0?' over':' short'))};
+  var entry={id:id,day:st.day,at:new Date().toISOString(),form:form,sum:sum,device:navigator.userAgent.slice(0,60)};
+  var b=await lockBlob(raw,entry,'jarvis-inbox-v1');
+  var q=queue();q.push({id:id,day:st.day,at:entry.at,sum:sum,blob:b,sent:false});setQueue(q);
+  $('save').disabled=true;$('save').textContent='Sending…';
+  await sendQueue();
+  var sent=(queue().filter(function(e){return e.id===id})[0]||{}).sent;
+  st.saved={day:st.day,counted:c.counted,verdict:v.k==='ties'?'Ties to the rupee.':sum.v+'.',sent:sent};
+  renderRB();
+}
+function alertBox(t){var r=$('res');if(r){var d=document.createElement('div');d.className='verdict check';d.textContent=t;r.appendChild(d)}}
+
+/* ---------- events (one listener each, on the Runbook container) ---------- */
+$('rb').addEventListener('input',function(e){var t=e.target;
+  if(t.dataset.f){st[t.dataset.f]=t.value;renderRes();return}
+  if(t.dataset.l){st[t.dataset.l][+t.dataset.i][t.dataset.k]=t.value;renderRes();return}
+  if(t.dataset.n){st.counts[t.dataset.n]=t.value.replace(/\D/g,'');var n=parseInt(st.counts[t.dataset.n]||'0',10)||0,l=$('lt'+t.dataset.n);l.textContent=n?inr(t.dataset.n*n*100):'—';l.className=n?'':'z';renderRes()}
+});
+$('rb').addEventListener('change',function(e){var t=e.target;
+  if(t.id==='day'&&t.value){if(t.value>iso(new Date())){t.value=st.day;return}newDay(t.value);renderRB();return}
+  if(t.dataset.l&&t.dataset.k==='cat'){st.exp[+t.dataset.i].cat=t.value}
+});
+$('rb').addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;
+  if(t.dataset.step){var f=t.dataset.step,n=Math.max(0,(parseInt(st.counts[f]||'0',10)||0)+(+t.dataset.d));st.counts[f]=n?String(n):'';
+    var inp=document.querySelector('[data-n="'+f+'"]');inp.value=st.counts[f];var l=$('lt'+f);l.textContent=n?inr(f*n*100):'—';l.className=n?'':'z';renderRes();return}
+  if(t.dataset.add==='exp'){st.exp.push({cat:(snap.runbook.cats||['Other'])[0],amt:'',note:''});renderRB();var a=document.querySelectorAll('[data-l="exp"][data-k="amt"]');a[a.length-1].focus();return}
+  if(t.dataset.add==='out'){st.out.push({amt:'',note:''});renderRB();var o=document.querySelectorAll('[data-l="out"][data-k="note"]');o[o.length-1].focus();return}
+  if(t.dataset.add==='added'){st.showAdded=true;renderRB();return}
+  if(t.dataset.del){st[t.dataset.del].splice(+t.dataset.i,1);renderRB();return}
+  if(t.id==='tog'){st.typed=!st.typed;renderRB();return}
+  if(t.id==='save'){doSave();return}
+  if(t.id==='again'){var d=new Date(st.saved.day+'T12:00:00');d.setDate(d.getDate()+1);var n=iso(d)>iso(new Date())?defaultDay():iso(d);newDay(n);renderRB();window.scrollTo(0,0);return}
+  if(t.id==='todash'){st=null;setTab('dash');return}
+});
+
+/* ---------- start, unlock, refresh ---------- */
+async function afterUnlock(){
+  age();badge();setTab(tab);
+  sendQueue().then(readOthers).then(function(){badge();if(tab==='dash')renderDash()});
+}
+async function tryStored(){
+  var s=load(KEY);if(!s||!blob||s.salt!==blob.salt)return false;
+  try{raw=b64(s.k).buffer;snap=await openBlob(raw,blob,'jarvis-phone-v1');await afterUnlock();return true}catch(e){save(KEY,null);return false}
+}
+async function start(){
+  try{blob=await fetchBlob()}catch(e){
+    $('msg').textContent=e.message==='none'?'No data yet. On the laptop, open JARVIS → Phone view → Send now.':'Can’t reach the internet right now. Try again when you have signal.';
+    show('msg');return}
+  if(!(await tryStored())){show('lock');setTimeout(function(){$('pass').focus()},50)}
+}
+$('lock').addEventListener('submit',async function(e){
+  e.preventDefault();$('err').textContent='';$('go').disabled=true;$('go').textContent='Unlocking…';
+  try{raw=await keyFromPass($('pass').value,blob);snap=await openBlob(raw,blob,'jarvis-phone-v1');
+    if($('remember').checked)save(KEY,{k:tob64(raw),salt:blob.salt});$('pass').value='';await afterUnlock()}
+  catch(err){$('err').textContent='That passphrase didn’t work. Check it and try again.'}
+  $('go').disabled=false;$('go').textContent='Unlock';
+});
+$('refresh').addEventListener('click',async function(){
+  var b=$('refresh');b.classList.add('spin');
+  try{var nb=await fetchBlob();if(nb.salt!==blob.salt){save(KEY,null);location.reload();return}blob=nb;snap=await openBlob(raw,blob,'jarvis-phone-v1');age();
+    await sendQueue();await readOthers();badge();if(tab==='dash')renderDash()}
+  catch(e){$('age').textContent='Offline'}
+  b.classList.remove('spin');
+});
+$('t-dash').addEventListener('click',function(){setTab('dash')});
+$('t-rb').addEventListener('click',function(){setTab('rb')});
+window.addEventListener('online',function(){if(snap)sendQueue().then(badge)});
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&snap&&tab==='dash')$('refresh').click()});
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});
+start();
+})();
+</script>
+</body>
+</html>
